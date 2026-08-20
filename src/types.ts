@@ -1,0 +1,29 @@
+export type PlayerId = 0 | 1;
+
+export type Pair<T> = readonly [T, T];
+
+export type PointsPerSet = 11 | 21;
+export type SetsToWin = 2 | 3 | 4;
+
+export interface Settings {
+  pointsPerSet: PointsPerSet;
+  setsToWin: SetsToWin;
+  autoSets: boolean;
+  keepAwake: boolean;
+}
+
+export type ActionId = 'p1Up' | 'p1Down' | 'p2Up' | 'p2Down' | 'undo' | 'newSet';
+
+/** Zuordnung Aktion -> `KeyboardEvent.code` einer angelernten Fernbedienungstaste. */
+export type KeyBindings = Partial<Record<ActionId, string>>;
+
+export interface MatchSnapshot {
+  points: Pair<number>;
+  sets: Pair<number>;
+  firstServer: PlayerId;
+}
+
+export interface MatchState extends MatchSnapshot {
+  names: Pair<string>;
+  history: MatchSnapshot[];
+}

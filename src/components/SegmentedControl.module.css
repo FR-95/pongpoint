@@ -1,0 +1,24 @@
+.group {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.option {
+  min-width: 2.75rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+}
+
+.option + .option {
+  border-left: 1px solid var(--line);
+}
+
+.selected {
+  color: #10263c;
+  background: var(--accent);
+}

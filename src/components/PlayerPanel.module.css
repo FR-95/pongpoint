@@ -1,0 +1,99 @@
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+  transition: background-color 120ms ease;
+}
+
+.panel:active {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.name {
+  padding: 0.25rem 0.75rem;
+  font-size: clamp(0.8rem, 2vw, 1.1rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.serving {
+  color: var(--accent);
+}
+
+.nameInput {
+  width: min(70%, 16rem);
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  font-size: clamp(0.8rem, 2vw, 1.1rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.score {
+  font-size: clamp(6rem, 26vh, 18rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+}
+
+.sets {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.pip {
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1px solid var(--text-muted);
+  border-radius: 50%;
+}
+
+.pipFilled {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.decrement {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.25rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.decrementRight {
+  left: auto;
+  right: 1rem;
+}
+
+.winner {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}

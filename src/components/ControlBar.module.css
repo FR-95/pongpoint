@@ -1,0 +1,28 @@
+.bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--line);
+  border-top: 1px solid var(--line);
+}
+
+.button {
+  padding: 0.9rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.button:disabled {
+  color: var(--text-muted);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.button:not(:disabled):active {
+  background: var(--surface-raised);
+}
