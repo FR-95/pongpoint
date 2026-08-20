@@ -45,6 +45,8 @@ describe('isSettings', () => {
   it('lehnt Werte außerhalb der erlaubten Auswahl ab', () => {
     expect(isSettings({ ...DEFAULT_SETTINGS, pointsPerSet: 7 })).toBe(false);
     expect(isSettings({ ...DEFAULT_SETTINGS, setsToWin: 9 })).toBe(false);
+    expect(isSettings({ ...DEFAULT_SETTINGS, winBy: 0 })).toBe(false);
+    expect(isSettings({ ...DEFAULT_SETTINGS, serveEvery: 3 })).toBe(false);
     expect(isSettings({ ...DEFAULT_SETTINGS, autoSets: 'ja' })).toBe(false);
     expect(isSettings(DEFAULT_SETTINGS)).toBe(true);
   });

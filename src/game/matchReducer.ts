@@ -1,8 +1,8 @@
 import { INITIAL_MATCH } from '../constants';
-import type { MatchSnapshot, MatchState, PlayerId, Settings } from '../types';
+import type { MatchSnapshot, MatchState, PlayerId, RuleSet } from '../types';
 
 export type MatchAction =
-  | { type: 'point'; player: PlayerId; delta: 1 | -1; settings: Settings }
+  | { type: 'point'; player: PlayerId; delta: 1 | -1; rules: RuleSet }
   | { type: 'undo' }
   | { type: 'newSet' }
   | { type: 'newMatch' }
@@ -24,47 +24,46 @@ const withHistory = (state: MatchState, next: MatchSnapshot): MatchState => ({
   history: [...state.history, snapshot(state)].slice(-MAX_HISTORY),
 });
 
-const setWinner = (points: readonly [number, number], settings: Settings): PlayerId | null => {
+const setWinner = (points: readonly [number, number], rules: RuleSet): PlayerId | null => {
   const [a, b] = points;
-  if (a >= settings.pointsPerSet && a - b >= 2) return 0;
-  if (b >= settings.pointsPerSet && b - a >= 2) return 1;
+  if (a >= rules.pointsPerSet && a - b >= rules.winBy) return 0;
+  if (b >= rules.pointsPerSet && b - a >= rules.winBy) return 1;
   return null;
 };
 
-export const matchWinner = (state: MatchState, settings: Settings): PlayerId | null => {
-  if (state.sets[0] >= settings.setsToWin) return 0;
-  if (state.sets[1] >= settings.setsToWin) return 1;
+export const matchWinner = (state: MatchState, rules: RuleSet): PlayerId | null => {
+  if (state.sets[0] >= rules.setsToWin) return 0;
+  if (state.sets[1] >= rules.setsToWin) return 1;
   return null;
 };
 
-/** Aufschlagrecht ergibt sich aus dem Satzstand: alle 2 (bzw. 5) Punkte, ab Deuce jeder Punkt. */
+/** Aufschlagrecht ergibt sich aus dem Satzstand: alle `serveEvery` Punkte, ab Deuce jeder Punkt. */
 export const currentServer = (
   points: readonly [number, number],
   firstServer: PlayerId,
-  pointsPerSet: Settings['pointsPerSet'],
+  rules: RuleSet,
 ): PlayerId => {
-  const changeEvery = pointsPerSet === 11 ? 2 : 5;
-  const deucePoint = pointsPerSet - 1;
+  const deucePoint = rules.pointsPerSet - 1;
   const total = points[0] + points[1];
   const isDeuce = points[0] >= deucePoint && points[1] >= deucePoint;
   const changes = isDeuce
-    ? (deucePoint * 2) / changeEvery + (total - deucePoint * 2)
-    : Math.floor(total / changeEvery);
-  return ((firstServer + changes) % 2) as PlayerId;
+    ? Math.floor((deucePoint * 2) / rules.serveEvery) + (total - deucePoint * 2)
+    : Math.floor(total / rules.serveEvery);
+  return changes % 2 === 0 ? firstServer : other(firstServer);
 };
 
 export const matchReducer = (state: MatchState, action: MatchAction): MatchState => {
   switch (action.type) {
     case 'point': {
-      const { player, delta, settings } = action;
+      const { player, delta, rules } = action;
       const value = state.points[player] + delta;
       if (value < 0) return state;
 
       const points: [number, number] = [...state.points];
       points[player] = value;
 
-      if (delta === 1 && settings.autoSets) {
-        const winner = setWinner(points, settings);
+      if (delta === 1 && rules.autoSets) {
+        const winner = setWinner(points, rules);
         if (winner !== null) {
           const sets: [number, number] = [...state.sets];
           sets[winner] += 1;

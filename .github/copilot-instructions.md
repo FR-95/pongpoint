@@ -18,17 +18,19 @@ Run `npm run lint` and `npm run test` before considering a change done.
 - `src/App.tsx` — wires reducer, settings, key bindings, and persistence together.
 - `src/components/` — presentational components (`PlayerPanel`, `ControlBar`, `SettingsPanel`, `SegmentedControl`).
 - `src/hooks/` — `useLocalStorage`, `useKeyControl`, `useFullscreen`, `useWakeLock`.
-- `src/types.ts` — shared types. `src/constants.ts` — defaults, storage keys, key fallbacks, labels.
+- `src/types.ts` — shared types. `src/constants.ts` — defaults, storage keys, rule options, key fallbacks.
+- `src/texts.ts` — every user-facing string, keyed by language.
 
 ## Conventions
 
 - Constants and magic numbers go in `src/constants.ts`; shared types in `src/types.ts`.
+- Match rules are data, not literals: the reducer reads `RuleSet` (`pointsPerSet`, `setsToWin`, `winBy`, `serveEvery`, `autoSets`). Selectable values live once in `RULE_OPTIONS` and feed both the settings dialog and the storage guard.
 - Reducer actions are a discriminated union (`MatchAction`); state is treated as immutable — always return new objects.
 - Player-indexed values use `Pair<T>` / `PlayerId` (`0 | 1`), never string keys.
 - Styling only through `*.module.css` next to the component. No inline styles; global rules only in `src/index.css`.
 - Persistence goes through `useLocalStorage` with keys from `STORAGE_KEYS` and a type guard from `src/storage.ts`; stored data is untrusted and falls back to the defaults when it fails validation.
 - Browser APIs (Fullscreen, Wake Lock) need feature guards and must clean up in `useEffect`.
-- User-facing strings and code comments are German; identifiers and this documentation are English.
+- User-facing strings live in `src/texts.ts`, never inline in components. Strings and code comments are German; identifiers and this documentation are English.
 
 ## Type safety
 

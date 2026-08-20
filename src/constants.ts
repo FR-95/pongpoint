@@ -1,4 +1,14 @@
-import type { ActionId, KeyBindings, MatchState, Settings } from './types';
+import { texts } from './texts';
+import type {
+  ActionId,
+  KeyBindings,
+  MatchState,
+  PointsPerSet,
+  ServeEvery,
+  Settings,
+  SetsToWin,
+  WinBy,
+} from './types';
 
 export const STORAGE_KEYS = {
   match: 'tt.match.v1',
@@ -6,15 +16,30 @@ export const STORAGE_KEYS = {
   bindings: 'tt.bindings.v1',
 } as const;
 
+/** Einzige Quelle für die wählbaren Regelwerte – Dialog und Validierung lesen hier. */
+export const RULE_OPTIONS = {
+  pointsPerSet: [11, 21],
+  setsToWin: [2, 3, 4],
+  winBy: [1, 2],
+  serveEvery: [1, 2, 5],
+} as const satisfies {
+  pointsPerSet: readonly PointsPerSet[];
+  setsToWin: readonly SetsToWin[];
+  winBy: readonly WinBy[];
+  serveEvery: readonly ServeEvery[];
+};
+
 export const DEFAULT_SETTINGS: Settings = {
   pointsPerSet: 11,
   setsToWin: 3,
+  winBy: 2,
+  serveEvery: 5,
   autoSets: true,
   keepAwake: true,
 };
 
 export const INITIAL_MATCH: MatchState = {
-  names: ['Spieler 1', 'Spieler 2'],
+  names: texts.defaultNames,
   points: [0, 0],
   sets: [0, 0],
   firstServer: 0,
@@ -31,15 +56,6 @@ export const FALLBACK_KEYS: Record<ActionId, readonly string[]> = {
   p2Down: ['KeyP', 'Numpad6'],
   undo: ['Backspace', 'ArrowDown'],
   newSet: ['KeyN', 'ArrowUp'],
-};
-
-export const ACTION_LABELS: Record<ActionId, string> = {
-  p1Up: 'Punkt Spieler 1',
-  p1Down: 'Abzug Spieler 1',
-  p2Up: 'Punkt Spieler 2',
-  p2Down: 'Abzug Spieler 2',
-  undo: 'Rückgängig',
-  newSet: 'Satz neu',
 };
 
 export const ACTION_ORDER: readonly ActionId[] = [

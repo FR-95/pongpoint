@@ -4,11 +4,19 @@ export type Pair<T> = readonly [T, T];
 
 export type PointsPerSet = 11 | 21;
 export type SetsToWin = 2 | 3 | 4;
+export type WinBy = 1 | 2;
+export type ServeEvery = 1 | 2 | 5;
 
-export interface Settings {
+/** Alles, was der Reducer zum Rechnen braucht – ohne Anzeige-Kram. */
+export interface RuleSet {
   pointsPerSet: PointsPerSet;
   setsToWin: SetsToWin;
+  winBy: WinBy;
+  serveEvery: ServeEvery;
   autoSets: boolean;
+}
+
+export interface Settings extends RuleSet {
   keepAwake: boolean;
 }
 

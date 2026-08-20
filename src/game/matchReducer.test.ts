@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_SETTINGS, INITIAL_MATCH } from '../constants';
-import type { MatchState, Settings } from '../types';
+import type { MatchState, RuleSet } from '../types';
 import { currentServer, matchReducer, matchWinner } from './matchReducer';
 
-const settings: Settings = { ...DEFAULT_SETTINGS };
+const rules: RuleSet = { ...DEFAULT_SETTINGS };
 
 const score = (state: MatchState, player: 0 | 1, times: number, delta: 1 | -1 = 1) =>
   Array.from({ length: times }).reduce<MatchState>(
-    (acc) => matchReducer(acc, { type: 'point', player, delta, settings }),
+    (acc) => matchReducer(acc, { type: 'point', player, delta, rules }),
     state,
   );
 
@@ -47,14 +47,24 @@ describe('matchReducer', () => {
   });
 
   it('zählt keine Sätze automatisch, wenn deaktiviert', () => {
-    const manual: Settings = { ...settings, autoSets: false };
+    const manual: RuleSet = { ...rules, autoSets: false };
     const state = Array.from({ length: 12 }).reduce<MatchState>(
-      (acc) => matchReducer(acc, { type: 'point', player: 0, delta: 1, settings: manual }),
+      (acc) => matchReducer(acc, { type: 'point', player: 0, delta: 1, rules: manual }),
       INITIAL_MATCH,
     );
 
     expect(state.points).toEqual([12, 0]);
     expect(state.sets).toEqual([0, 0]);
+  });
+
+  it('vergibt den Satz ohne Vorsprung, wenn winBy auf 1 steht', () => {
+    const suddenDeath: RuleSet = { ...rules, winBy: 1 };
+    let state = score(INITIAL_MATCH, 0, 10);
+    state = score(state, 1, 10);
+    state = matchReducer(state, { type: 'point', player: 0, delta: 1, rules: suddenDeath });
+
+    expect(state.sets).toEqual([1, 0]);
+    expect(state.points).toEqual([0, 0]);
   });
 
   it('macht den letzten Schritt rückgängig', () => {
@@ -83,21 +93,29 @@ describe('matchReducer', () => {
 describe('matchWinner', () => {
   it('erkennt den Sieger nach der eingestellten Satzanzahl', () => {
     const state: MatchState = { ...INITIAL_MATCH, sets: [3, 1] };
-    expect(matchWinner(state, settings)).toBe(0);
-    expect(matchWinner(INITIAL_MATCH, settings)).toBeNull();
+    expect(matchWinner(state, rules)).toBe(0);
+    expect(matchWinner(INITIAL_MATCH, rules)).toBeNull();
   });
 });
 
 describe('currentServer', () => {
-  it('wechselt alle zwei Punkte', () => {
-    expect(currentServer([0, 0], 0, 11)).toBe(0);
-    expect(currentServer([1, 0], 0, 11)).toBe(0);
-    expect(currentServer([1, 1], 0, 11)).toBe(1);
-    expect(currentServer([2, 2], 0, 11)).toBe(0);
+  it('wechselt alle fünf Punkte', () => {
+    expect(currentServer([0, 0], 0, rules)).toBe(0);
+    expect(currentServer([4, 0], 0, rules)).toBe(0);
+    expect(currentServer([3, 2], 0, rules)).toBe(1);
+    expect(currentServer([5, 5], 0, rules)).toBe(0);
+  });
+
+  it('folgt einem abweichenden serveEvery', () => {
+    const everyTwo: RuleSet = { ...rules, serveEvery: 2 };
+    expect(currentServer([1, 0], 0, everyTwo)).toBe(0);
+    expect(currentServer([1, 1], 0, everyTwo)).toBe(1);
+    expect(currentServer([2, 2], 0, everyTwo)).toBe(0);
   });
 
   it('wechselt ab 10:10 nach jedem Punkt', () => {
-    expect(currentServer([10, 10], 0, 11)).toBe(0);
-    expect(currentServer([11, 10], 0, 11)).toBe(1);
+    expect(currentServer([10, 10], 0, rules)).toBe(0);
+    expect(currentServer([11, 10], 0, rules)).toBe(1);
+    expect(currentServer([11, 11], 0, rules)).toBe(0);
   });
 });

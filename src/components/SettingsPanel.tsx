@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 
-import { ACTION_LABELS, ACTION_ORDER, FALLBACK_KEYS } from '../constants';
+import { ACTION_ORDER, FALLBACK_KEYS, RULE_OPTIONS } from '../constants';
 import type { PressedKey } from '../hooks/useKeyControl';
-import type { ActionId, KeyBindings, PointsPerSet, Settings, SetsToWin } from '../types';
+import { texts } from '../texts';
+import type { ActionId, KeyBindings, Settings } from '../types';
 import { SegmentedControl } from './SegmentedControl';
 import styles from './SettingsPanel.module.css';
 
@@ -19,9 +20,12 @@ interface Props {
 }
 
 const ON_OFF = [
-  { value: true, label: 'An' },
-  { value: false, label: 'Aus' },
+  { value: true, label: texts.settings.on },
+  { value: false, label: texts.settings.off },
 ] as const;
+
+const numeric = <T extends number>(values: readonly T[]) =>
+  values.map((value) => ({ value, label: String(value) }));
 
 export function SettingsPanel({
   settings,
@@ -60,47 +64,60 @@ export function SettingsPanel({
     <dialog
       ref={dialogRef}
       className={styles.overlay}
-      aria-label="Einstellungen"
+      aria-label={texts.settings.title}
       // Escape wird oben selbst behandelt; der native Close würde React aus dem Tritt bringen.
       onCancel={(event) => event.preventDefault()}
     >
       <div className={styles.sheet}>
-        <h1 className={styles.title}>Einstellungen</h1>
-        <p className={styles.hint}>Namen lassen sich direkt auf der Anzeige antippen und ändern.</p>
+        <h1 className={styles.title}>{texts.settings.title}</h1>
+        <p className={styles.hint}>{texts.settings.nameHint}</p>
 
-        <h2 className={styles.sectionTitle}>Spielmodus</h2>
+        <h2 className={styles.sectionTitle}>{texts.settings.sectionMode}</h2>
 
         <div className={styles.row}>
-          <span className={styles.rowLabel}>Punkte pro Satz</span>
-          <SegmentedControl<PointsPerSet>
-            label="Punkte pro Satz"
+          <span className={styles.rowLabel}>{texts.settings.pointsPerSet}</span>
+          <SegmentedControl
+            label={texts.settings.pointsPerSet}
             value={settings.pointsPerSet}
-            options={[
-              { value: 11, label: '11' },
-              { value: 21, label: '21' },
-            ]}
+            options={numeric(RULE_OPTIONS.pointsPerSet)}
             onChange={(pointsPerSet) => onSettingsChange({ pointsPerSet })}
           />
         </div>
 
         <div className={styles.row}>
-          <span className={styles.rowLabel}>Sätze zum Sieg</span>
-          <SegmentedControl<SetsToWin>
-            label="Sätze zum Sieg"
+          <span className={styles.rowLabel}>{texts.settings.setsToWin}</span>
+          <SegmentedControl
+            label={texts.settings.setsToWin}
             value={settings.setsToWin}
-            options={[
-              { value: 2, label: '2' },
-              { value: 3, label: '3' },
-              { value: 4, label: '4' },
-            ]}
+            options={numeric(RULE_OPTIONS.setsToWin)}
             onChange={(setsToWin) => onSettingsChange({ setsToWin })}
           />
         </div>
 
         <div className={styles.row}>
-          <span className={styles.rowLabel}>Sätze automatisch zählen</span>
+          <span className={styles.rowLabel}>{texts.settings.winBy}</span>
+          <SegmentedControl
+            label={texts.settings.winBy}
+            value={settings.winBy}
+            options={numeric(RULE_OPTIONS.winBy)}
+            onChange={(winBy) => onSettingsChange({ winBy })}
+          />
+        </div>
+
+        <div className={styles.row}>
+          <span className={styles.rowLabel}>{texts.settings.serveEvery}</span>
+          <SegmentedControl
+            label={texts.settings.serveEvery}
+            value={settings.serveEvery}
+            options={numeric(RULE_OPTIONS.serveEvery)}
+            onChange={(serveEvery) => onSettingsChange({ serveEvery })}
+          />
+        </div>
+
+        <div className={styles.row}>
+          <span className={styles.rowLabel}>{texts.settings.autoSets}</span>
           <SegmentedControl<boolean>
-            label="Sätze automatisch zählen"
+            label={texts.settings.autoSets}
             value={settings.autoSets}
             options={ON_OFF}
             onChange={(autoSets) => onSettingsChange({ autoSets })}
@@ -108,52 +125,49 @@ export function SettingsPanel({
         </div>
 
         <div className={styles.row}>
-          <span className={styles.rowLabel}>Bildschirm wach halten</span>
+          <span className={styles.rowLabel}>{texts.settings.keepAwake}</span>
           <SegmentedControl<boolean>
-            label="Bildschirm wach halten"
+            label={texts.settings.keepAwake}
             value={settings.keepAwake}
             options={ON_OFF}
             onChange={(keepAwake) => onSettingsChange({ keepAwake })}
           />
         </div>
 
-        <h2 className={styles.sectionTitle}>Fernbedienung anlernen</h2>
+        <h2 className={styles.sectionTitle}>{texts.settings.sectionRemote}</h2>
+        <p className={styles.hint}>{texts.settings.remoteHint}</p>
         <p className={styles.hint}>
-          Taste zuweisen antippen, dann die gewünschte Taste am Presenter, Ziffernblock oder
-          Keyboard drücken. Die Standardtasten bleiben zusätzlich aktiv.
-        </p>
-        <p className={styles.hint}>
-          Zuletzt empfangene Taste:{' '}
+          {texts.settings.lastKey}{' '}
           <span className={styles.lastKey}>
-            {lastKey ? `${lastKey.key} (${lastKey.code})` : '–'}
+            {lastKey ? `${lastKey.key} (${lastKey.code})` : texts.settings.noKey}
           </span>
         </p>
 
         {ACTION_ORDER.map((action) => (
           <div key={action} className={styles.row}>
-            <span className={styles.rowLabel}>{ACTION_LABELS[action]}</span>
+            <span className={styles.rowLabel}>{texts.actions[action]}</span>
             <button
               type="button"
               className={`${styles.keyButton} ${capturing === action ? styles.capturing : ''}`}
               onClick={() => onCaptureStart(capturing === action ? null : action)}
             >
               {capturing === action
-                ? 'Taste drücken …'
+                ? texts.settings.pressKey
                 : (bindings[action] ?? FALLBACK_KEYS[action][0])}
             </button>
           </div>
         ))}
 
         <button type="button" className={styles.action} onClick={onResetBindings}>
-          Tastenbelegung zurücksetzen
+          {texts.settings.resetBindings}
         </button>
 
-        <h2 className={styles.sectionTitle}>Spiel</h2>
+        <h2 className={styles.sectionTitle}>{texts.settings.sectionMatch}</h2>
         <button type="button" className={`${styles.action} ${styles.danger}`} onClick={onNewMatch}>
-          Neues Spiel (Sätze auf 0)
+          {texts.settings.newMatch}
         </button>
         <button type="button" className={styles.action} onClick={onClose}>
-          Schließen
+          {texts.settings.close}
         </button>
       </div>
     </dialog>

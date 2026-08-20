@@ -1,3 +1,4 @@
+import { texts } from '../texts';
 import styles from './ControlBar.module.css';
 
 interface Props {
@@ -18,16 +19,16 @@ export function ControlBar({
   return (
     <nav className={styles.bar}>
       <button type="button" className={styles.button} onClick={onUndo} disabled={!canUndo}>
-        Rückgängig
+        {texts.controls.undo}
       </button>
       <button type="button" className={styles.button} onClick={onNewSet}>
-        Satz neu
+        {texts.controls.newSet}
       </button>
       <button type="button" className={styles.button} onClick={onToggleFullscreen}>
-        Vollbild
+        {texts.controls.fullscreen}
       </button>
       <button type="button" className={styles.button} onClick={onOpenSettings}>
-        Einstellungen
+        {texts.controls.settings}
       </button>
     </nav>
   );

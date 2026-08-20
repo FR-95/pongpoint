@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { texts } from '../texts';
 import type { PlayerId } from '../types';
 import styles from './PlayerPanel.module.css';
 
@@ -40,7 +41,7 @@ export function PlayerPanel({
       <button
         type="button"
         className={styles.pointButton}
-        aria-label={`Punkt für ${name}`}
+        aria-label={texts.panel.pointFor(name)}
         onClick={onPoint}
       />
 
@@ -58,7 +59,7 @@ export function PlayerPanel({
           value={draft}
           autoFocus
           maxLength={16}
-          aria-label={`Name Spieler ${player + 1}`}
+          aria-label={texts.panel.nameInput(player + 1)}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commit}
           onKeyDown={(event) => {
@@ -71,12 +72,12 @@ export function PlayerPanel({
       <div className={styles.score} aria-hidden>
         {points}
       </div>
-      <span className="sr-only" role="status" aria-label={`Punktestand ${name}`}>
+      <span className="sr-only" role="status" aria-label={texts.panel.score(name)}>
         {points}
       </span>
 
       <div className={styles.sets}>
-        <span>Sätze</span>
+        <span>{texts.panel.sets}</span>
         {Array.from({ length: setsToWin }, (_, index) => (
           <span
             key={index}
@@ -84,15 +85,15 @@ export function PlayerPanel({
             aria-hidden
           />
         ))}
-        <span className="sr-only">{`${sets} von ${setsToWin}`}</span>
+        <span className="sr-only">{texts.panel.setsProgress(sets, setsToWin)}</span>
       </div>
 
-      {hasWon && <div className={styles.winner}>Spiel gewonnen</div>}
+      {hasWon && <div className={styles.winner}>{texts.panel.matchWon}</div>}
 
       <button
         type="button"
         className={`${styles.decrement} ${player === 1 ? styles.decrementRight : ''}`}
-        aria-label={`Punkt abziehen für ${name}`}
+        aria-label={texts.panel.decrementFor(name)}
         onClick={onDecrement}
       >
         −

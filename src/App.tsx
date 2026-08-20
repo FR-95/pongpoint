@@ -39,13 +39,13 @@ export default function App() {
     (action: ActionId) => {
       switch (action) {
         case 'p1Up':
-          return dispatch({ type: 'point', player: 0, delta: 1, settings });
+          return dispatch({ type: 'point', player: 0, delta: 1, rules: settings });
         case 'p1Down':
-          return dispatch({ type: 'point', player: 0, delta: -1, settings });
+          return dispatch({ type: 'point', player: 0, delta: -1, rules: settings });
         case 'p2Up':
-          return dispatch({ type: 'point', player: 1, delta: 1, settings });
+          return dispatch({ type: 'point', player: 1, delta: 1, rules: settings });
         case 'p2Down':
-          return dispatch({ type: 'point', player: 1, delta: -1, settings });
+          return dispatch({ type: 'point', player: 1, delta: -1, rules: settings });
         case 'undo':
           return dispatch({ type: 'undo' });
         case 'newSet':
@@ -67,7 +67,7 @@ export default function App() {
       : null,
   });
 
-  const server = currentServer(match.points, match.firstServer, settings.pointsPerSet);
+  const server = currentServer(match.points, match.firstServer, settings);
   const winner = matchWinner(match, settings);
 
   const renderPanel = (player: PlayerId) => (
@@ -79,8 +79,8 @@ export default function App() {
       setsToWin={settings.setsToWin}
       isServing={server === player && winner === null}
       hasWon={winner === player}
-      onPoint={() => dispatch({ type: 'point', player, delta: 1, settings })}
-      onDecrement={() => dispatch({ type: 'point', player, delta: -1, settings })}
+      onPoint={() => dispatch({ type: 'point', player, delta: 1, rules: settings })}
+      onDecrement={() => dispatch({ type: 'point', player, delta: -1, rules: settings })}
       onRename={(name) => dispatch({ type: 'rename', player, name })}
     />
   );

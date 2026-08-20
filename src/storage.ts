@@ -1,14 +1,5 @@
-import { ACTION_ORDER } from './constants';
-import type {
-  KeyBindings,
-  MatchSnapshot,
-  MatchState,
-  Pair,
-  PlayerId,
-  PointsPerSet,
-  Settings,
-  SetsToWin,
-} from './types';
+import { ACTION_ORDER, RULE_OPTIONS } from './constants';
+import type { KeyBindings, MatchSnapshot, MatchState, Pair, PlayerId, Settings } from './types';
 
 /** Nur an der JSON-Grenze: vor der Prüfung ist die Form unbekannt. */
 type Unvalidated = { readonly [key: string]: unknown };
@@ -29,9 +20,6 @@ const isOneOf = <T>(allowed: readonly T[], value: unknown): value is T =>
 const isPairOf = <T>(value: unknown, isItem: (entry: unknown) => entry is T): value is Pair<T> =>
   Array.isArray(value) && value.length === 2 && value.every(isItem);
 
-const POINTS_PER_SET: readonly PointsPerSet[] = [11, 21];
-const SETS_TO_WIN: readonly SetsToWin[] = [2, 3, 4];
-
 const isSnapshot = (value: unknown): value is MatchSnapshot =>
   isObject(value) &&
   isPairOf(value.points, isCount) &&
@@ -47,8 +35,10 @@ export const isMatchState = (value: unknown): value is MatchState =>
 
 export const isSettings = (value: unknown): value is Settings =>
   isObject(value) &&
-  isOneOf(POINTS_PER_SET, value.pointsPerSet) &&
-  isOneOf(SETS_TO_WIN, value.setsToWin) &&
+  isOneOf(RULE_OPTIONS.pointsPerSet, value.pointsPerSet) &&
+  isOneOf(RULE_OPTIONS.setsToWin, value.setsToWin) &&
+  isOneOf(RULE_OPTIONS.winBy, value.winBy) &&
+  isOneOf(RULE_OPTIONS.serveEvery, value.serveEvery) &&
   typeof value.autoSets === 'boolean' &&
   typeof value.keepAwake === 'boolean';
 
