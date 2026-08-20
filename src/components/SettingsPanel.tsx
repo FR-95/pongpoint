@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 
 import { ACTION_ORDER, FALLBACK_KEYS, RULE_OPTIONS } from '../constants';
 import type { PressedKey } from '../hooks/useKeyControl';
-import { texts } from '../texts';
+import { useTexts } from '../hooks/useTexts';
+import { LANGUAGE_NAMES, LANGUAGES } from '../texts';
 import type { ActionId, KeyBindings, Settings } from '../types';
 import { SegmentedControl } from './SegmentedControl';
 import styles from './SettingsPanel.module.css';
@@ -19,18 +20,10 @@ interface Props {
   onClose: () => void;
 }
 
-const ON_OFF = [
-  { value: true, label: texts.settings.on },
-  { value: false, label: texts.settings.off },
-] as const;
-
 const numeric = <T extends number>(values: readonly T[]) =>
   values.map((value) => ({ value, label: String(value) }));
 
-const SKUNK_OPTIONS = RULE_OPTIONS.skunkAt.map((value) => ({
-  value,
-  label: value === 0 ? texts.settings.skunkOff : texts.settings.skunkOn(value),
-}));
+const LANGUAGE_OPTIONS = LANGUAGES.map((value) => ({ value, label: LANGUAGE_NAMES[value] }));
 
 export function SettingsPanel({
   settings,
@@ -43,7 +36,18 @@ export function SettingsPanel({
   onNewMatch,
   onClose,
 }: Props) {
+  const texts = useTexts();
   const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const onOff = [
+    { value: true, label: texts.settings.on },
+    { value: false, label: texts.settings.off },
+  ];
+
+  const skunkOptions = RULE_OPTIONS.skunkAt.map((value) => ({
+    value,
+    label: value === 0 ? texts.settings.skunkOff : texts.settings.skunkOn(value),
+  }));
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -124,7 +128,7 @@ export function SettingsPanel({
           <SegmentedControl
             label={texts.settings.skunkAt}
             value={settings.skunkAt}
-            options={SKUNK_OPTIONS}
+            options={skunkOptions}
             onChange={(skunkAt) => onSettingsChange({ skunkAt })}
           />
         </div>
@@ -134,7 +138,7 @@ export function SettingsPanel({
           <SegmentedControl<boolean>
             label={texts.settings.autoSets}
             value={settings.autoSets}
-            options={ON_OFF}
+            options={onOff}
             onChange={(autoSets) => onSettingsChange({ autoSets })}
           />
         </div>
@@ -144,8 +148,18 @@ export function SettingsPanel({
           <SegmentedControl<boolean>
             label={texts.settings.keepAwake}
             value={settings.keepAwake}
-            options={ON_OFF}
+            options={onOff}
             onChange={(keepAwake) => onSettingsChange({ keepAwake })}
+          />
+        </div>
+
+        <div className={styles.row}>
+          <span className={styles.rowLabel}>{texts.settings.language}</span>
+          <SegmentedControl
+            label={texts.settings.language}
+            value={settings.language}
+            options={LANGUAGE_OPTIONS}
+            onChange={(language) => onSettingsChange({ language })}
           />
         </div>
 

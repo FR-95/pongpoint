@@ -10,8 +10,10 @@ import { currentServer, matchReducer, matchWinner } from './game/matchReducer';
 import { useFullscreen } from './hooks/useFullscreen';
 import { useKeyControl } from './hooks/useKeyControl';
 import { read, useLocalStorage, usePersist } from './hooks/useLocalStorage';
+import { TextsContext } from './hooks/useTexts';
 import { useWakeLock } from './hooks/useWakeLock';
 import { isKeyBindings, isMatchState, isSettings } from './storage';
+import { TEXTS } from './texts';
 import type { ActionId, KeyBindings, PlayerId, Settings } from './types';
 
 export default function App() {
@@ -110,49 +112,51 @@ export default function App() {
   );
 
   return (
-    <div className={styles.app}>
-      <main className={styles.board}>
-        {renderPanel(0)}
-        <span className={styles.divider} />
-        {renderPanel(1)}
-      </main>
+    <TextsContext value={TEXTS[settings.language]}>
+      <div className={styles.app}>
+        <main className={styles.board}>
+          {renderPanel(0)}
+          <span className={styles.divider} />
+          {renderPanel(1)}
+        </main>
 
-      <ControlBar
-        canUndo={match.history.length > 0}
-        onUndo={() => dispatch({ type: 'undo' })}
-        onNewSet={() => dispatch({ type: 'newSet' })}
-        onToggleFullscreen={fullscreen.toggle}
-        onOpenSettings={() => setIsSettingsOpen(true)}
-      />
-
-      {isSettingsOpen && (
-        <SettingsPanel
-          settings={settings}
-          bindings={bindings}
-          capturing={capturing}
-          lastKey={lastKey}
-          onSettingsChange={(patch) => setSettings((current) => ({ ...current, ...patch }))}
-          onCaptureStart={setCapturing}
-          onResetBindings={() => setBindings({})}
-          onNewMatch={() => {
-            dispatch({ type: 'newMatch', resetNames: false });
-            setIsSettingsOpen(false);
-          }}
-          onClose={() => {
-            setCapturing(null);
-            setIsSettingsOpen(false);
-          }}
+        <ControlBar
+          canUndo={match.history.length > 0}
+          onUndo={() => dispatch({ type: 'undo' })}
+          onNewSet={() => dispatch({ type: 'newSet' })}
+          onToggleFullscreen={fullscreen.toggle}
+          onOpenSettings={() => setIsSettingsOpen(true)}
         />
-      )}
 
-      {winner !== null && !isSettingsOpen && (
-        <ResultOverlay
-          winnerName={match.names[winner]}
-          sets={match.sets}
-          onRematch={() => dispatch({ type: 'newMatch', resetNames: false })}
-          onNewMatch={() => dispatch({ type: 'newMatch', resetNames: true })}
-        />
-      )}
-    </div>
+        {isSettingsOpen && (
+          <SettingsPanel
+            settings={settings}
+            bindings={bindings}
+            capturing={capturing}
+            lastKey={lastKey}
+            onSettingsChange={(patch) => setSettings((current) => ({ ...current, ...patch }))}
+            onCaptureStart={setCapturing}
+            onResetBindings={() => setBindings({})}
+            onNewMatch={() => {
+              dispatch({ type: 'newMatch', resetNames: false });
+              setIsSettingsOpen(false);
+            }}
+            onClose={() => {
+              setCapturing(null);
+              setIsSettingsOpen(false);
+            }}
+          />
+        )}
+
+        {winner !== null && !isSettingsOpen && (
+          <ResultOverlay
+            winnerName={match.names[winner]}
+            sets={match.sets}
+            onRematch={() => dispatch({ type: 'newMatch', resetNames: false })}
+            onNewMatch={() => dispatch({ type: 'newMatch', resetNames: true })}
+          />
+        )}
+      </div>
+    </TextsContext>
   );
 }

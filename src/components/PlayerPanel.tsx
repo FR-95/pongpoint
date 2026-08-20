@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { texts } from '../texts';
+import { useTexts } from '../hooks/useTexts';
 import type { PlayerId } from '../types';
 import styles from './PlayerPanel.module.css';
 
@@ -33,6 +33,7 @@ export function PlayerPanel({
   onDecrement,
   onRename,
 }: Props) {
+  const texts = useTexts();
   const [draft, setDraft] = useState<string | null>(null);
 
   const commit = () => {

@@ -85,7 +85,7 @@ describe('matchReducer', () => {
     let state = matchReducer(INITIAL_MATCH, { type: 'rename', player: 0, name: 'Anna' });
     state = matchReducer(score(state, 0, 5), { type: 'newMatch', resetNames: false });
 
-    expect(state.names).toEqual(['Anna', 'Spieler 2']);
+    expect(state.names).toEqual(['Anna', INITIAL_MATCH.names[1]]);
     expect(state.sets).toEqual([0, 0]);
   });
 

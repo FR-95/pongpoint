@@ -1,4 +1,4 @@
-import { texts } from '../texts';
+import { useTexts } from '../hooks/useTexts';
 import styles from './ControlBar.module.css';
 
 interface Props {
@@ -16,6 +16,8 @@ export function ControlBar({
   onToggleFullscreen,
   onOpenSettings,
 }: Props) {
+  const texts = useTexts();
+
   return (
     <nav className={styles.bar}>
       <button type="button" className={styles.button} onClick={onUndo} disabled={!canUndo}>

@@ -3,12 +3,18 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import App from './App';
-import { DEFAULT_SETTINGS, STORAGE_KEYS } from './constants';
+import { DEFAULT_SETTINGS, INITIAL_MATCH, STORAGE_KEYS } from './constants';
+import { DEFAULT_LANGUAGE, TEXTS } from './texts';
 
-const score = (name: string) => screen.getByRole('status', { name: `Punktestand ${name}` });
+const t = TEXTS[DEFAULT_LANGUAGE];
+const [firstPlayer, secondPlayer] = INITIAL_MATCH.names;
+
+const button = (name: string) => screen.getByRole('button', { name });
+
+const score = (name: string) => screen.getByRole('status', { name: t.panel.score(name) });
 
 const openSettings = async (user: ReturnType<typeof userEvent.setup>) =>
-  user.click(screen.getByRole('button', { name: 'Einstellungen' }));
+  user.click(button(t.controls.settings));
 
 /** Spielt ein gewonnenes Match vor, indem der Endstand direkt im Speicher liegt. */
 const seedWonMatch = () => {
@@ -33,15 +39,15 @@ describe('App', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: 'Punkt für Spieler 1' }));
-    await user.click(screen.getByRole('button', { name: 'Punkt für Spieler 1' }));
-    expect(score('Spieler 1')).toHaveTextContent('2');
+    await user.click(button(t.panel.pointFor(firstPlayer)));
+    await user.click(button(t.panel.pointFor(firstPlayer)));
+    expect(score(firstPlayer)).toHaveTextContent('2');
 
-    await user.click(screen.getByRole('button', { name: 'Punkt abziehen für Spieler 1' }));
-    expect(score('Spieler 1')).toHaveTextContent('1');
+    await user.click(button(t.panel.decrementFor(firstPlayer)));
+    expect(score(firstPlayer)).toHaveTextContent('1');
 
-    await user.click(screen.getByRole('button', { name: /rückgängig/i }));
-    expect(score('Spieler 1')).toHaveTextContent('2');
+    await user.click(button(t.controls.undo));
+    expect(score(firstPlayer)).toHaveTextContent('2');
   });
 
   it('reagiert auf die Presenter-Standardtasten', async () => {
@@ -49,17 +55,17 @@ describe('App', () => {
     render(<App />);
 
     await user.keyboard('{PageUp}');
-    expect(score('Spieler 1')).toHaveTextContent('1');
+    expect(score(firstPlayer)).toHaveTextContent('1');
 
     await user.keyboard('{PageDown}');
-    expect(score('Spieler 2')).toHaveTextContent('1');
+    expect(score(secondPlayer)).toHaveTextContent('1');
   });
 
   it('bietet den Abzug-Button unabhängig vom Punkt-Button an', () => {
     render(<App />);
 
-    const point = screen.getByRole('button', { name: 'Punkt für Spieler 1' });
-    const decrement = screen.getByRole('button', { name: 'Punkt abziehen für Spieler 1' });
+    const point = button(t.panel.pointFor(firstPlayer));
+    const decrement = button(t.panel.decrementFor(firstPlayer));
 
     expect(point.contains(decrement)).toBe(false);
   });
@@ -68,7 +74,7 @@ describe('App', () => {
     localStorage.setItem(STORAGE_KEYS.match, JSON.stringify({ history: 'kaputt' }));
     render(<App />);
 
-    expect(score('Spieler 1')).toHaveTextContent('0');
+    expect(score(firstPlayer)).toHaveTextContent('0');
   });
 
   it('zählt keine Punkte, solange die Einstellungen offen sind', async () => {
@@ -78,7 +84,7 @@ describe('App', () => {
     await openSettings(user);
     await user.keyboard('{PageUp}');
 
-    expect(score('Spieler 1')).toHaveTextContent('0');
+    expect(score(firstPlayer)).toHaveTextContent('0');
   });
 
   it('schließt die Einstellungen mit Escape', async () => {
@@ -86,7 +92,7 @@ describe('App', () => {
     render(<App />);
 
     await openSettings(user);
-    expect(screen.getByRole('dialog', { name: 'Einstellungen' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: t.settings.title })).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -97,12 +103,23 @@ describe('App', () => {
     render(<App />);
 
     await openSettings(user);
-    await user.click(screen.getByRole('button', { name: 'ArrowLeft' }));
-    expect(screen.getByRole('button', { name: 'Taste drücken …' })).toBeInTheDocument();
+    await user.click(button('ArrowLeft'));
+    expect(button(t.settings.pressKey)).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
-    expect(screen.getByRole('button', { name: 'ArrowLeft' })).toBeInTheDocument();
-    expect(screen.getByRole('dialog', { name: 'Einstellungen' })).toBeInTheDocument();
+    expect(button('ArrowLeft')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: t.settings.title })).toBeInTheDocument();
+  });
+
+  it('schaltet die Oberfläche auf eine andere Sprache um', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await openSettings(user);
+    await user.click(button('Deutsch'));
+
+    expect(button(TEXTS.de.settings.close)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: TEXTS.en.settings.close })).not.toBeInTheDocument();
   });
 });
 
@@ -112,23 +129,23 @@ describe('Ergebnis-Overlay', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(screen.getByRole('dialog', { name: 'Endstand' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Punkt für Anna' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Punkt abziehen für Anna' })).toBeDisabled();
+    expect(screen.getByRole('dialog', { name: t.result.label })).toBeInTheDocument();
+    expect(button(t.panel.pointFor('Anna'))).toBeDisabled();
+    expect(button(t.panel.decrementFor('Anna'))).toBeDisabled();
 
     await user.keyboard('{PageUp}');
     expect(score('Anna')).toHaveTextContent('0');
   });
 
-  it('l\u00e4sst Rückgängig weiterhin zu', async () => {
+  it('lässt Rückgängig weiterhin zu', async () => {
     seedWonMatch();
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: /rückgängig/i }));
+    await user.click(button(t.controls.undo));
 
-    expect(screen.queryByRole('dialog', { name: 'Endstand' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Punkt für Anna' })).toBeEnabled();
+    expect(screen.queryByRole('dialog', { name: t.result.label })).not.toBeInTheDocument();
+    expect(button(t.panel.pointFor('Anna'))).toBeEnabled();
   });
 
   it('setzt bei Revanche die Sätze zurück und behält die Namen', async () => {
@@ -136,10 +153,10 @@ describe('Ergebnis-Overlay', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: 'Revanche' }));
+    await user.click(button(t.result.rematch));
 
-    expect(screen.queryByRole('dialog', { name: 'Endstand' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Punkt für Anna' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: t.result.label })).not.toBeInTheDocument();
+    expect(button(t.panel.pointFor('Anna'))).toBeInTheDocument();
   });
 
   it('setzt bei Neues Spiel auch die Namen zurück', async () => {
@@ -147,8 +164,8 @@ describe('Ergebnis-Overlay', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: 'Neues Spiel' }));
+    await user.click(button(t.result.newMatch));
 
-    expect(screen.getByRole('button', { name: 'Punkt für Spieler 1' })).toBeInTheDocument();
+    expect(button(t.panel.pointFor(firstPlayer))).toBeInTheDocument();
   });
 });

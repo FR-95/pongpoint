@@ -1,4 +1,5 @@
 import { ACTION_ORDER, RULE_OPTIONS } from './constants';
+import { LANGUAGES } from './texts';
 import type { KeyBindings, MatchSnapshot, MatchState, Pair, PlayerId, Settings } from './types';
 
 /** Nur an der JSON-Grenze: vor der Prüfung ist die Form unbekannt. */
@@ -41,7 +42,8 @@ export const isSettings = (value: unknown): value is Settings =>
   isOneOf(RULE_OPTIONS.serveEvery, value.serveEvery) &&
   isOneOf(RULE_OPTIONS.skunkAt, value.skunkAt) &&
   typeof value.autoSets === 'boolean' &&
-  typeof value.keepAwake === 'boolean';
+  typeof value.keepAwake === 'boolean' &&
+  isOneOf(LANGUAGES, value.language);
 
 export const isKeyBindings = (value: unknown): value is KeyBindings =>
   isObject(value) &&

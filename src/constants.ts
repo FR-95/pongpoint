@@ -1,4 +1,4 @@
-import { texts } from './texts';
+import { DEFAULT_LANGUAGE, TEXTS } from './texts';
 import type {
   ActionId,
   KeyBindings,
@@ -40,10 +40,12 @@ export const DEFAULT_SETTINGS: Settings = {
   skunkAt: 0,
   autoSets: true,
   keepAwake: true,
+  language: DEFAULT_LANGUAGE,
 };
 
+// Der Reducer ist rein, deshalb sind die Default-Namen an die Default-Sprache gebunden.
 export const INITIAL_MATCH: MatchState = {
-  names: texts.defaultNames,
+  names: TEXTS[DEFAULT_LANGUAGE].defaultNames,
   points: [0, 0],
   sets: [0, 0],
   firstServer: 0,

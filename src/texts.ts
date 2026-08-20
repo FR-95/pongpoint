@@ -1,5 +1,17 @@
 import type { ActionId, Pair } from './types';
 
+export const LANGUAGES = ['en', 'de'] as const;
+
+export type Language = (typeof LANGUAGES)[number];
+
+export const DEFAULT_LANGUAGE: Language = 'en';
+
+/** Endonyme, damit die Auswahl unabhängig von der aktiven Sprache lesbar bleibt. */
+export const LANGUAGE_NAMES: Record<Language, string> = {
+  en: 'English',
+  de: 'Deutsch',
+};
+
 export interface Texts {
   defaultNames: Pair<string>;
   panel: {
@@ -30,6 +42,7 @@ export interface Texts {
     skunkOn: (points: number) => string;
     autoSets: string;
     keepAwake: string;
+    language: string;
     on: string;
     off: string;
     sectionRemote: string;
@@ -52,9 +65,66 @@ export interface Texts {
   };
 }
 
-export type Language = 'de';
-
-export const DEFAULT_LANGUAGE: Language = 'de';
+const en: Texts = {
+  defaultNames: ['Player 1', 'Player 2'],
+  panel: {
+    pointFor: (name) => `Point for ${name}`,
+    decrementFor: (name) => `Subtract a point from ${name}`,
+    nameInput: (player) => `Name of player ${player}`,
+    score: (name) => `Score ${name}`,
+    sets: 'Sets',
+    setsProgress: (won, total) => `${won} of ${total}`,
+    matchWon: 'Match won',
+  },
+  controls: {
+    undo: 'Undo',
+    newSet: 'New set',
+    fullscreen: 'Fullscreen',
+    settings: 'Settings',
+  },
+  settings: {
+    title: 'Settings',
+    nameHint: 'Tap a name on the scoreboard to change it.',
+    sectionMode: 'Game mode',
+    pointsPerSet: 'Points per set',
+    setsToWin: 'Sets to win',
+    winBy: 'Win by',
+    serveEvery: 'Change serve every … points',
+    skunkAt: 'End set early',
+    skunkOff: 'Off',
+    skunkOn: (points) => `${points}:0`,
+    autoSets: 'Count sets automatically',
+    keepAwake: 'Keep screen awake',
+    language: 'Language',
+    on: 'On',
+    off: 'Off',
+    sectionRemote: 'Learn remote keys',
+    remoteHint:
+      'Tap an assignment, then press the key on your presenter, numpad or keyboard. The default keys stay active as well.',
+    lastKey: 'Last key received:',
+    noKey: '–',
+    pressKey: 'Press a key …',
+    resetBindings: 'Reset key bindings',
+    sectionMatch: 'Match',
+    newMatch: 'New match (sets to 0)',
+    close: 'Close',
+  },
+  actions: {
+    p1Up: 'Point player 1',
+    p1Down: 'Subtract player 1',
+    p2Up: 'Point player 2',
+    p2Down: 'Subtract player 2',
+    undo: 'Undo',
+    newSet: 'New set',
+  },
+  result: {
+    label: 'Final score',
+    heading: (name) => `${name} wins`,
+    sets: (a, b) => `${a} : ${b}`,
+    rematch: 'Rematch',
+    newMatch: 'New match',
+  },
+};
 
 const de: Texts = {
   defaultNames: ['Spieler 1', 'Spieler 2'],
@@ -86,6 +156,7 @@ const de: Texts = {
     skunkOn: (points) => `${points}:0`,
     autoSets: 'Sätze automatisch zählen',
     keepAwake: 'Bildschirm wach halten',
+    language: 'Sprache',
     on: 'An',
     off: 'Aus',
     sectionRemote: 'Fernbedienung anlernen',
@@ -116,7 +187,4 @@ const de: Texts = {
   },
 };
 
-export const TEXTS: Record<Language, Texts> = { de };
-
-/** Texte der aktiven Sprache. Umschalten kommt, sobald es eine zweite Sprache gibt. */
-export const texts = TEXTS[DEFAULT_LANGUAGE];
+export const TEXTS: Record<Language, Texts> = { en, de };

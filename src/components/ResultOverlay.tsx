@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { texts } from '../texts';
+import { useTexts } from '../hooks/useTexts';
 import type { Pair } from '../types';
 import styles from './ResultOverlay.module.css';
 
@@ -12,6 +12,7 @@ interface Props {
 }
 
 export function ResultOverlay({ winnerName, sets, onRematch, onNewMatch }: Props) {
+  const texts = useTexts();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {

@@ -1,7 +1,8 @@
+import type { Language } from './texts';
+
 export type PlayerId = 0 | 1;
 
 export type Pair<T> = readonly [T, T];
-
 export type PointsPerSet = 11 | 21;
 export type SetsToWin = 2 | 3 | 4;
 export type WinBy = 1 | 2;
@@ -21,6 +22,7 @@ export interface RuleSet {
 
 export interface Settings extends RuleSet {
   keepAwake: boolean;
+  language: Language;
 }
 
 export type ActionId = 'p1Up' | 'p1Down' | 'p2Up' | 'p2Down' | 'undo' | 'newSet';
