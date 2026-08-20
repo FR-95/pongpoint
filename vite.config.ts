@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // Muss zum GitHub-Pages-Repo passen; steckt auch in scope und start_url des Manifests.
-const base = '/table-tennis/';
+const base = '/pongpoint/';
 
 export default defineConfig({
   base,
@@ -14,8 +14,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Tischtennis Zähler',
-        short_name: 'TT Zähler',
+        name: 'PongPoint',
+        short_name: 'PongPoint',
         description: 'Vollbild-Anzeigetafel für Tischtennis, bedienbar per Presenter.',
         lang: 'de',
         start_url: base,
