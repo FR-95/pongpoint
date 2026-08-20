@@ -83,10 +83,47 @@ describe('matchReducer', () => {
 
   it('behält die Namen bei einem neuen Spiel', () => {
     let state = matchReducer(INITIAL_MATCH, { type: 'rename', player: 0, name: 'Anna' });
-    state = matchReducer(score(state, 0, 5), { type: 'newMatch' });
+    state = matchReducer(score(state, 0, 5), { type: 'newMatch', resetNames: false });
 
     expect(state.names).toEqual(['Anna', 'Spieler 2']);
     expect(state.sets).toEqual([0, 0]);
+  });
+
+  it('setzt die Namen zurück, wenn resetNames gesetzt ist', () => {
+    let state = matchReducer(INITIAL_MATCH, { type: 'rename', player: 0, name: 'Anna' });
+    state = matchReducer(state, { type: 'newMatch', resetNames: true });
+
+    expect(state.names).toEqual(INITIAL_MATCH.names);
+  });
+
+  it('beendet den Satz bei 7:0, wenn skunkAt aktiv ist', () => {
+    const skunk: RuleSet = { ...rules, skunkAt: 7 };
+    const state = Array.from({ length: 7 }).reduce<MatchState>(
+      (acc) => matchReducer(acc, { type: 'point', player: 0, delta: 1, rules: skunk }),
+      INITIAL_MATCH,
+    );
+
+    expect(state.sets).toEqual([1, 0]);
+    expect(state.points).toEqual([0, 0]);
+  });
+
+  it('greift die 7:0-Regel nicht, sobald der Gegner punktet', () => {
+    const skunk: RuleSet = { ...rules, skunkAt: 7 };
+    let state = matchReducer(INITIAL_MATCH, { type: 'point', player: 1, delta: 1, rules: skunk });
+    state = Array.from({ length: 7 }).reduce<MatchState>(
+      (acc) => matchReducer(acc, { type: 'point', player: 0, delta: 1, rules: skunk }),
+      state,
+    );
+
+    expect(state.sets).toEqual([0, 0]);
+    expect(state.points).toEqual([7, 1]);
+  });
+
+  it('lässt 7:0 normal weiterlaufen, wenn skunkAt aus ist', () => {
+    const state = score(INITIAL_MATCH, 0, 7);
+
+    expect(state.sets).toEqual([0, 0]);
+    expect(state.points).toEqual([7, 0]);
   });
 });
 

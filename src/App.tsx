@@ -1,8 +1,9 @@
-import { useCallback, useReducer, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import styles from './App.module.css';
 import { ControlBar } from './components/ControlBar';
 import { PlayerPanel } from './components/PlayerPanel';
+import { ResultOverlay } from './components/ResultOverlay';
 import { SettingsPanel } from './components/SettingsPanel';
 import { DEFAULT_BINDINGS, DEFAULT_SETTINGS, INITIAL_MATCH, STORAGE_KEYS } from './constants';
 import { currentServer, matchReducer, matchWinner } from './game/matchReducer';
@@ -30,13 +31,35 @@ export default function App() {
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [capturing, setCapturing] = useState<ActionId | null>(null);
+  const [celebrating, setCelebrating] = useState<PlayerId | null>(null);
 
   usePersist(STORAGE_KEYS.match, match);
   useWakeLock(settings.keepAwake);
   const fullscreen = useFullscreen();
 
+  const winner = matchWinner(match, settings);
+
+  const previousSets = useRef(match.sets);
+
+  useEffect(() => {
+    const before = previousSets.current;
+    previousSets.current = match.sets;
+
+    // Nur ein Zuwachs ist ein Satzgewinn – Undo verringert den Stand ebenfalls.
+    let scorer: PlayerId | null = null;
+    if (match.sets[0] > before[0]) scorer = 0;
+    else if (match.sets[1] > before[1]) scorer = 1;
+    if (scorer === null) return;
+
+    setCelebrating(scorer);
+    const timer = setTimeout(() => setCelebrating(null), 1400);
+    return () => clearTimeout(timer);
+  }, [match.sets]);
+
   const runAction = useCallback(
     (action: ActionId) => {
+      if (winner !== null && action !== 'undo') return;
+
       switch (action) {
         case 'p1Up':
           return dispatch({ type: 'point', player: 0, delta: 1, rules: settings });
@@ -52,7 +75,7 @@ export default function App() {
           return dispatch({ type: 'newSet' });
       }
     },
-    [settings],
+    [settings, winner],
   );
 
   const { lastKey } = useKeyControl({
@@ -68,7 +91,6 @@ export default function App() {
   });
 
   const server = currentServer(match.points, match.firstServer, settings);
-  const winner = matchWinner(match, settings);
 
   const renderPanel = (player: PlayerId) => (
     <PlayerPanel
@@ -79,6 +101,8 @@ export default function App() {
       setsToWin={settings.setsToWin}
       isServing={server === player && winner === null}
       hasWon={winner === player}
+      celebrating={celebrating === player}
+      locked={winner !== null}
       onPoint={() => dispatch({ type: 'point', player, delta: 1, rules: settings })}
       onDecrement={() => dispatch({ type: 'point', player, delta: -1, rules: settings })}
       onRename={(name) => dispatch({ type: 'rename', player, name })}
@@ -111,13 +135,22 @@ export default function App() {
           onCaptureStart={setCapturing}
           onResetBindings={() => setBindings({})}
           onNewMatch={() => {
-            dispatch({ type: 'newMatch' });
+            dispatch({ type: 'newMatch', resetNames: false });
             setIsSettingsOpen(false);
           }}
           onClose={() => {
             setCapturing(null);
             setIsSettingsOpen(false);
           }}
+        />
+      )}
+
+      {winner !== null && !isSettingsOpen && (
+        <ResultOverlay
+          winnerName={match.names[winner]}
+          sets={match.sets}
+          onRematch={() => dispatch({ type: 'newMatch', resetNames: false })}
+          onNewMatch={() => dispatch({ type: 'newMatch', resetNames: true })}
         />
       )}
     </div>

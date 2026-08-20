@@ -27,6 +27,11 @@ const ON_OFF = [
 const numeric = <T extends number>(values: readonly T[]) =>
   values.map((value) => ({ value, label: String(value) }));
 
+const SKUNK_OPTIONS = RULE_OPTIONS.skunkAt.map((value) => ({
+  value,
+  label: value === 0 ? texts.settings.skunkOff : texts.settings.skunkOn(value),
+}));
+
 export function SettingsPanel({
   settings,
   bindings,
@@ -111,6 +116,16 @@ export function SettingsPanel({
             value={settings.serveEvery}
             options={numeric(RULE_OPTIONS.serveEvery)}
             onChange={(serveEvery) => onSettingsChange({ serveEvery })}
+          />
+        </div>
+
+        <div className={styles.row}>
+          <span className={styles.rowLabel}>{texts.settings.skunkAt}</span>
+          <SegmentedControl
+            label={texts.settings.skunkAt}
+            value={settings.skunkAt}
+            options={SKUNK_OPTIONS}
+            onChange={(skunkAt) => onSettingsChange({ skunkAt })}
           />
         </div>
 

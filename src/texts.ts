@@ -25,6 +25,9 @@ export interface Texts {
     setsToWin: string;
     winBy: string;
     serveEvery: string;
+    skunkAt: string;
+    skunkOff: string;
+    skunkOn: (points: number) => string;
     autoSets: string;
     keepAwake: string;
     on: string;
@@ -40,6 +43,13 @@ export interface Texts {
     close: string;
   };
   actions: Record<ActionId, string>;
+  result: {
+    label: string;
+    heading: (name: string) => string;
+    sets: (a: number, b: number) => string;
+    rematch: string;
+    newMatch: string;
+  };
 }
 
 export type Language = 'de';
@@ -71,6 +81,9 @@ const de: Texts = {
     setsToWin: 'Sätze zum Sieg',
     winBy: 'Punkte Vorsprung',
     serveEvery: 'Aufschlagwechsel alle … Punkte',
+    skunkAt: 'Satz vorzeitig beenden',
+    skunkOff: 'Aus',
+    skunkOn: (points) => `${points}:0`,
     autoSets: 'Sätze automatisch zählen',
     keepAwake: 'Bildschirm wach halten',
     on: 'An',
@@ -93,6 +106,13 @@ const de: Texts = {
     p2Down: 'Abzug Spieler 2',
     undo: 'Rückgängig',
     newSet: 'Satz neu',
+  },
+  result: {
+    label: 'Endstand',
+    heading: (name) => `${name} gewinnt`,
+    sets: (a, b) => `${a} : ${b}`,
+    rematch: 'Revanche',
+    newMatch: 'Neues Spiel',
   },
 };
 

@@ -39,6 +39,7 @@ export const isSettings = (value: unknown): value is Settings =>
   isOneOf(RULE_OPTIONS.setsToWin, value.setsToWin) &&
   isOneOf(RULE_OPTIONS.winBy, value.winBy) &&
   isOneOf(RULE_OPTIONS.serveEvery, value.serveEvery) &&
+  isOneOf(RULE_OPTIONS.skunkAt, value.skunkAt) &&
   typeof value.autoSets === 'boolean' &&
   typeof value.keepAwake === 'boolean';
 

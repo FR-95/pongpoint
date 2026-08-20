@@ -7,6 +7,7 @@ import type {
   ServeEvery,
   Settings,
   SetsToWin,
+  SkunkAt,
   WinBy,
 } from './types';
 
@@ -22,11 +23,13 @@ export const RULE_OPTIONS = {
   setsToWin: [2, 3, 4],
   winBy: [1, 2],
   serveEvery: [1, 2, 5],
+  skunkAt: [0, 7],
 } as const satisfies {
   pointsPerSet: readonly PointsPerSet[];
   setsToWin: readonly SetsToWin[];
   winBy: readonly WinBy[];
   serveEvery: readonly ServeEvery[];
+  skunkAt: readonly SkunkAt[];
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -34,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   setsToWin: 3,
   winBy: 2,
   serveEvery: 5,
+  skunkAt: 0,
   autoSets: true,
   keepAwake: true,
 };

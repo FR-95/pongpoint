@@ -3,12 +3,30 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import App from './App';
-import { STORAGE_KEYS } from './constants';
+import { DEFAULT_SETTINGS, STORAGE_KEYS } from './constants';
 
 const score = (name: string) => screen.getByRole('status', { name: `Punktestand ${name}` });
 
 const openSettings = async (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole('button', { name: 'Einstellungen' }));
+
+/** Spielt ein gewonnenes Match vor, indem der Endstand direkt im Speicher liegt. */
+const seedWonMatch = () => {
+  localStorage.setItem(
+    STORAGE_KEYS.settings,
+    JSON.stringify({ ...DEFAULT_SETTINGS, setsToWin: 2 }),
+  );
+  localStorage.setItem(
+    STORAGE_KEYS.match,
+    JSON.stringify({
+      names: ['Anna', 'Bea'],
+      points: [0, 0],
+      sets: [2, 1],
+      firstServer: 0,
+      history: [{ points: [10, 5], sets: [1, 1], firstServer: 0 }],
+    }),
+  );
+};
 
 describe('App', () => {
   it('zählt Punkte über die Panels und macht sie rückgängig', async () => {
@@ -85,5 +103,52 @@ describe('App', () => {
     await user.keyboard('{Escape}');
     expect(screen.getByRole('button', { name: 'ArrowLeft' })).toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: 'Einstellungen' })).toBeInTheDocument();
+  });
+});
+
+describe('Ergebnis-Overlay', () => {
+  it('sperrt die Panels und zeigt den Endstand', async () => {
+    seedWonMatch();
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(screen.getByRole('dialog', { name: 'Endstand' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Punkt für Anna' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Punkt abziehen für Anna' })).toBeDisabled();
+
+    await user.keyboard('{PageUp}');
+    expect(score('Anna')).toHaveTextContent('0');
+  });
+
+  it('l\u00e4sst Rückgängig weiterhin zu', async () => {
+    seedWonMatch();
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /rückgängig/i }));
+
+    expect(screen.queryByRole('dialog', { name: 'Endstand' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Punkt für Anna' })).toBeEnabled();
+  });
+
+  it('setzt bei Revanche die Sätze zurück und behält die Namen', async () => {
+    seedWonMatch();
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Revanche' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Endstand' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Punkt für Anna' })).toBeInTheDocument();
+  });
+
+  it('setzt bei Neues Spiel auch die Namen zurück', async () => {
+    seedWonMatch();
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Neues Spiel' }));
+
+    expect(screen.getByRole('button', { name: 'Punkt für Spieler 1' })).toBeInTheDocument();
   });
 });

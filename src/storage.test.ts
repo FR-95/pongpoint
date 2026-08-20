@@ -47,6 +47,7 @@ describe('isSettings', () => {
     expect(isSettings({ ...DEFAULT_SETTINGS, setsToWin: 9 })).toBe(false);
     expect(isSettings({ ...DEFAULT_SETTINGS, winBy: 0 })).toBe(false);
     expect(isSettings({ ...DEFAULT_SETTINGS, serveEvery: 3 })).toBe(false);
+    expect(isSettings({ ...DEFAULT_SETTINGS, skunkAt: 5 })).toBe(false);
     expect(isSettings({ ...DEFAULT_SETTINGS, autoSets: 'ja' })).toBe(false);
     expect(isSettings(DEFAULT_SETTINGS)).toBe(true);
   });

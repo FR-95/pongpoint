@@ -12,6 +12,8 @@ interface Props {
   setsToWin: number;
   isServing: boolean;
   hasWon: boolean;
+  celebrating: boolean;
+  locked: boolean;
   onPoint: () => void;
   onDecrement: () => void;
   onRename: (name: string) => void;
@@ -25,6 +27,8 @@ export function PlayerPanel({
   setsToWin,
   isServing,
   hasWon,
+  celebrating,
+  locked,
   onPoint,
   onDecrement,
   onRename,
@@ -37,11 +41,12 @@ export function PlayerPanel({
   };
 
   return (
-    <div className={styles.panel}>
+    <div className={`${styles.panel} ${celebrating ? styles.celebrating : ''}`}>
       <button
         type="button"
         className={styles.pointButton}
         aria-label={texts.panel.pointFor(name)}
+        disabled={locked}
         onClick={onPoint}
       />
 
@@ -78,6 +83,9 @@ export function PlayerPanel({
 
       <div className={styles.sets}>
         <span>{texts.panel.sets}</span>
+        <span className={styles.setCount} aria-hidden>
+          {sets}
+        </span>
         {Array.from({ length: setsToWin }, (_, index) => (
           <span
             key={index}
@@ -94,6 +102,7 @@ export function PlayerPanel({
         type="button"
         className={`${styles.decrement} ${player === 1 ? styles.decrementRight : ''}`}
         aria-label={texts.panel.decrementFor(name)}
+        disabled={locked}
         onClick={onDecrement}
       >
         −

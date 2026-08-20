@@ -5,7 +5,7 @@ export type MatchAction =
   | { type: 'point'; player: PlayerId; delta: 1 | -1; rules: RuleSet }
   | { type: 'undo' }
   | { type: 'newSet' }
-  | { type: 'newMatch' }
+  | { type: 'newMatch'; resetNames: boolean }
   | { type: 'rename'; player: PlayerId; name: string };
 
 const MAX_HISTORY = 200;
@@ -28,6 +28,10 @@ const setWinner = (points: readonly [number, number], rules: RuleSet): PlayerId 
   const [a, b] = points;
   if (a >= rules.pointsPerSet && a - b >= rules.winBy) return 0;
   if (b >= rules.pointsPerSet && b - a >= rules.winBy) return 1;
+  if (rules.skunkAt > 0) {
+    if (a >= rules.skunkAt && b === 0) return 0;
+    if (b >= rules.skunkAt && a === 0) return 1;
+  }
   return null;
 };
 
@@ -92,7 +96,7 @@ export const matchReducer = (state: MatchState, action: MatchAction): MatchState
       });
 
     case 'newMatch':
-      return { ...INITIAL_MATCH, names: state.names };
+      return action.resetNames ? INITIAL_MATCH : { ...INITIAL_MATCH, names: state.names };
 
     case 'rename': {
       const names: [string, string] = [...state.names];

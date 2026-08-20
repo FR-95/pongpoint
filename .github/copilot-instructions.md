@@ -12,6 +12,8 @@ A fullscreen table tennis scoreboard for React 19 + TypeScript 5.9 (strict) + Vi
 
 Run `npm run lint` and `npm run test` before considering a change done.
 
+Shipped as a PWA to GitHub Pages via `.github/workflows/deploy.yml`. The `base` in `vite.config.ts` must match the repo name and is reused for the manifest `scope` and `start_url`.
+
 ## Architecture
 
 - `src/game/matchReducer.ts` — **all** match rules: points, set wins, deuce, serve rotation, undo history. Pure reducer, no React, no side effects. Do not put rule logic in components.
@@ -24,7 +26,7 @@ Run `npm run lint` and `npm run test` before considering a change done.
 ## Conventions
 
 - Constants and magic numbers go in `src/constants.ts`; shared types in `src/types.ts`.
-- Match rules are data, not literals: the reducer reads `RuleSet` (`pointsPerSet`, `setsToWin`, `winBy`, `serveEvery`, `autoSets`). Selectable values live once in `RULE_OPTIONS` and feed both the settings dialog and the storage guard.
+- Match rules are data, not literals: the reducer reads `RuleSet` (`pointsPerSet`, `setsToWin`, `winBy`, `serveEvery`, `skunkAt`, `autoSets`). Selectable values live once in `RULE_OPTIONS` and feed both the settings dialog and the storage guard.
 - Reducer actions are a discriminated union (`MatchAction`); state is treated as immutable — always return new objects.
 - Player-indexed values use `Pair<T>` / `PlayerId` (`0 | 1`), never string keys.
 - Styling only through `*.module.css` next to the component. No inline styles; global rules only in `src/index.css`.

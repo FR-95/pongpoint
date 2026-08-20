@@ -6,6 +6,8 @@ export type PointsPerSet = 11 | 21;
 export type SetsToWin = 2 | 3 | 4;
 export type WinBy = 1 | 2;
 export type ServeEvery = 1 | 2 | 5;
+/** Punktestand, bei dem ein Satz vorzeitig endet, solange der Gegner bei 0 steht. 0 schaltet es ab. */
+export type SkunkAt = 0 | 7;
 
 /** Alles, was der Reducer zum Rechnen braucht – ohne Anzeige-Kram. */
 export interface RuleSet {
@@ -13,6 +15,7 @@ export interface RuleSet {
   setsToWin: SetsToWin;
   winBy: WinBy;
   serveEvery: ServeEvery;
+  skunkAt: SkunkAt;
   autoSets: boolean;
 }
 
