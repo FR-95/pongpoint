@@ -3,8 +3,6 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-import { DEFAULT_LANGUAGE } from './src/texts';
-
 const base = '/pongpoint/';
 
 export default defineConfig({
@@ -25,7 +23,8 @@ export default defineConfig({
         short_name: 'PongPoint',
         description:
           'Offline-first table tennis scoreboard with touch, keyboard and presenter controls.',
-        lang: DEFAULT_LANGUAGE,
+        // Statischer Hinweis wie name und description; die Oberfläche selbst ist umschaltbar.
+        lang: 'en',
         start_url: base,
         scope: base,
         display: 'fullscreen',
