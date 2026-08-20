@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 import { ACTION_LABELS, ACTION_ORDER, FALLBACK_KEYS } from '../constants';
 import type { PressedKey } from '../hooks/useKeyControl';
 import type { ActionId, KeyBindings, PointsPerSet, Settings, SetsToWin } from '../types';
@@ -32,8 +34,36 @@ export function SettingsPanel({
   onNewMatch,
   onClose,
 }: Props) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    // Ältere Safari-Versionen kennen showModal nicht – dort bleibt der Dialog nicht-modal.
+    if (dialog.showModal) dialog.showModal();
+    else dialog.open = true;
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      if (capturing !== null) onCaptureStart(null);
+      else onClose();
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [capturing, onCaptureStart, onClose]);
+
   return (
-    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Einstellungen">
+    <dialog
+      ref={dialogRef}
+      className={styles.overlay}
+      aria-label="Einstellungen"
+      // Escape wird oben selbst behandelt; der native Close würde React aus dem Tritt bringen.
+      onCancel={(event) => event.preventDefault()}
+    >
       <div className={styles.sheet}>
         <h1 className={styles.title}>Einstellungen</h1>
         <p className={styles.hint}>Namen lassen sich direkt auf der Anzeige antippen und ändern.</p>
@@ -126,6 +156,6 @@ export function SettingsPanel({
           Schließen
         </button>
       </div>
-    </div>
+    </dialog>
   );
 }

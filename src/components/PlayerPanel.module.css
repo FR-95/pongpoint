@@ -10,6 +10,29 @@
   transition: background-color 120ms ease;
 }
 
+/* Klicks auf die Anzeige sollen den darunterliegenden Punkt-Button treffen. */
+.panel > * {
+  pointer-events: none;
+}
+
+.pointButton,
+.name,
+.nameInput,
+.decrement {
+  pointer-events: auto;
+}
+
+.pointButton {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}
+
+.pointButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -6px;
+}
+
 .panel:active {
   background-color: rgba(255, 255, 255, 0.04);
 }

@@ -10,19 +10,22 @@ import { useFullscreen } from './hooks/useFullscreen';
 import { useKeyControl } from './hooks/useKeyControl';
 import { read, useLocalStorage, usePersist } from './hooks/useLocalStorage';
 import { useWakeLock } from './hooks/useWakeLock';
+import { isKeyBindings, isMatchState, isSettings } from './storage';
 import type { ActionId, KeyBindings, PlayerId, Settings } from './types';
 
 export default function App() {
   const [settings, setSettings] = useLocalStorage<Settings>(
     STORAGE_KEYS.settings,
     DEFAULT_SETTINGS,
+    isSettings,
   );
   const [bindings, setBindings] = useLocalStorage<KeyBindings>(
     STORAGE_KEYS.bindings,
     DEFAULT_BINDINGS,
+    isKeyBindings,
   );
   const [match, dispatch] = useReducer(matchReducer, INITIAL_MATCH, (fallback) =>
-    read(STORAGE_KEYS.match, fallback),
+    read(STORAGE_KEYS.match, fallback, isMatchState),
   );
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -55,6 +58,7 @@ export default function App() {
   const { lastKey } = useKeyControl({
     bindings,
     onAction: runAction,
+    enabled: !isSettingsOpen,
     onCapture: capturing
       ? ({ code }) => {
           setBindings((current) => ({ ...current, [capturing]: code }));

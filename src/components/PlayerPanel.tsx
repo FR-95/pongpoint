@@ -36,27 +36,19 @@ export function PlayerPanel({
   };
 
   return (
-    <div
-      className={styles.panel}
-      role="button"
-      tabIndex={0}
-      aria-label={`Punkt für ${name}`}
-      onClick={onPoint}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onPoint();
-        }
-      }}
-    >
+    <div className={styles.panel}>
+      <button
+        type="button"
+        className={styles.pointButton}
+        aria-label={`Punkt für ${name}`}
+        onClick={onPoint}
+      />
+
       {draft === null ? (
         <button
           type="button"
           className={`${styles.name} ${isServing ? styles.serving : ''}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            setDraft(name);
-          }}
+          onClick={() => setDraft(name)}
         >
           {name}
         </button>
@@ -67,20 +59,21 @@ export function PlayerPanel({
           autoFocus
           maxLength={16}
           aria-label={`Name Spieler ${player + 1}`}
-          onClick={(event) => event.stopPropagation()}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commit}
           onKeyDown={(event) => {
-            event.stopPropagation();
             if (event.key === 'Enter') commit();
             if (event.key === 'Escape') setDraft(null);
           }}
         />
       )}
 
-      <div className={styles.score} aria-live="polite">
+      <div className={styles.score} aria-hidden>
         {points}
       </div>
+      <span className="sr-only" role="status" aria-label={`Punktestand ${name}`}>
+        {points}
+      </span>
 
       <div className={styles.sets}>
         <span>Sätze</span>
@@ -100,10 +93,7 @@ export function PlayerPanel({
         type="button"
         className={`${styles.decrement} ${player === 1 ? styles.decrementRight : ''}`}
         aria-label={`Punkt abziehen für ${name}`}
-        onClick={(event) => {
-          event.stopPropagation();
-          onDecrement();
-        }}
+        onClick={onDecrement}
       >
         −
       </button>
