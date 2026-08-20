@@ -9,9 +9,10 @@ interface Props {
   sets: Pair<number>;
   onRematch: () => void;
   onNewMatch: () => void;
+  onOpenSettings: () => void;
 }
 
-export function ResultOverlay({ winnerName, sets, onRematch, onNewMatch }: Props) {
+export function ResultOverlay({ winnerName, sets, onRematch, onNewMatch, onOpenSettings }: Props) {
   const texts = useTexts();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -44,6 +45,9 @@ export function ResultOverlay({ winnerName, sets, onRematch, onNewMatch }: Props
           </button>
           <button type="button" className={styles.button} onClick={onNewMatch}>
             {texts.result.newMatch}
+          </button>
+          <button type="button" className={styles.button} onClick={onOpenSettings}>
+            {texts.controls.settings}
           </button>
         </div>
       </div>

@@ -8,5 +8,8 @@ dev-dist
 coverage
 *.tsbuildinfo
 
+# Quellbilder der Icons, nur lokal gebraucht
+design
+
 .vscode/*
 !.vscode/extensions.json

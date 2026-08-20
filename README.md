@@ -115,11 +115,12 @@ Before the first deployment:
 
 1. In the repository under _Settings → Pages_, select **GitHub Actions** as the source.
 2. `base` in [`vite.config.ts`](vite.config.ts) has to match the repository name. The value is reused for the manifest `scope` and `start_url` — if it is wrong, neither the assets nor the service worker will load.
-3. Generate the icons: [`public/icon.svg`](public/icon.svg) needs to become `icon-192.png`, `icon-512.png`, `icon-maskable.png` and `apple-touch-icon.png`, for example with `npx pwa-asset-generator public/icon.svg public`. Without them the app cannot be installed.
 
 ### Installing on a device
 
 On Android via _Add to home screen_, on iOS via _Share → Add to Home Screen_. The installed app starts without browser chrome, which on iPhone and iPad also makes up for the missing fullscreen: Safari does not implement the Fullscreen API, so the fullscreen button has no effect there in the browser.
+
+Icons live at the root of `public/`, because everything in there is copied to the site root verbatim: `icon-192.png` and `icon-512.png` for the manifest, plus the favicon set and `apple-touch-icon.png` referenced from [`index.html`](index.html). The sources they were generated from are kept in `design/`, outside the build.
 
 ## Built with
 

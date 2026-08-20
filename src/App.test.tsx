@@ -1,11 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import App from './App';
 import { DEFAULT_SETTINGS, INITIAL_MATCH, STORAGE_KEYS } from './constants';
 import { DEFAULT_LANGUAGE, TEXTS } from './texts';
-
 const t = TEXTS[DEFAULT_LANGUAGE];
 const [firstPlayer, secondPlayer] = INITIAL_MATCH.names;
 
@@ -121,6 +120,18 @@ describe('App', () => {
     expect(button(TEXTS.de.settings.close)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: TEXTS.en.settings.close })).not.toBeInTheDocument();
   });
+
+  it('hält die Dokumentsprache am gewählten Wert', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(document.documentElement.lang).toBe(DEFAULT_LANGUAGE);
+
+    await openSettings(user);
+    await user.click(button('Deutsch'));
+
+    expect(document.documentElement.lang).toBe('de');
+  });
 });
 
 describe('Ergebnis-Overlay', () => {
@@ -167,5 +178,18 @@ describe('Ergebnis-Overlay', () => {
     await user.click(button(t.result.newMatch));
 
     expect(button(t.panel.pointFor(firstPlayer))).toBeInTheDocument();
+  });
+
+  it('führt aus dem Overlay in die Einstellungen', async () => {
+    seedWonMatch();
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Die ControlBar dahinter hat denselben Button; im Browser ist sie durch den Dialog inert.
+    const overlay = screen.getByRole('dialog', { name: t.result.label });
+    await user.click(within(overlay).getByRole('button', { name: t.controls.settings }));
+
+    expect(screen.getByRole('dialog', { name: t.settings.title })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: t.result.label })).not.toBeInTheDocument();
   });
 });

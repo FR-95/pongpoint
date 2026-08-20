@@ -41,6 +41,10 @@ export default function App() {
 
   const winner = matchWinner(match, settings);
 
+  useEffect(() => {
+    document.documentElement.lang = settings.language;
+  }, [settings.language]);
+
   const previousSets = useRef(match.sets);
 
   useEffect(() => {
@@ -51,7 +55,10 @@ export default function App() {
     let scorer: PlayerId | null = null;
     if (match.sets[0] > before[0]) scorer = 0;
     else if (match.sets[1] > before[1]) scorer = 1;
-    if (scorer === null) return;
+    if (scorer === null) {
+      setCelebrating(null);
+      return;
+    }
 
     setCelebrating(scorer);
     const timer = setTimeout(() => setCelebrating(null), 1400);
@@ -154,6 +161,7 @@ export default function App() {
             sets={match.sets}
             onRematch={() => dispatch({ type: 'newMatch', resetNames: false })}
             onNewMatch={() => dispatch({ type: 'newMatch', resetNames: true })}
+            onOpenSettings={() => setIsSettingsOpen(true)}
           />
         )}
       </div>

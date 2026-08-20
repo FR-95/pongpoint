@@ -3,7 +3,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Muss zum GitHub-Pages-Repo passen; steckt auch in scope und start_url des Manifests.
+import { DEFAULT_LANGUAGE } from './src/texts';
+
 const base = '/pongpoint/';
 
 export default defineConfig({
@@ -11,13 +12,20 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      // Kein autoUpdate: ein Deploy würde sonst mitten im Satz neu laden.
+      registerType: 'prompt',
+      includeAssets: [
+        'favicon.ico',
+        'favicon-16x16.png',
+        'favicon-32x32.png',
+        'apple-touch-icon.png',
+      ],
       manifest: {
         name: 'PongPoint',
         short_name: 'PongPoint',
-        description: 'Vollbild-Anzeigetafel für Tischtennis, bedienbar per Presenter.',
-        lang: 'de',
+        description:
+          'Offline-first table tennis scoreboard with touch, keyboard and presenter controls.',
+        lang: DEFAULT_LANGUAGE,
         start_url: base,
         scope: base,
         display: 'fullscreen',
@@ -25,10 +33,8 @@ export default defineConfig({
         background_color: '#071b30',
         theme_color: '#0b2038',
         icons: [
-          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
     }),
