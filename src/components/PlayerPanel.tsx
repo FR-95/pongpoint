@@ -12,6 +12,8 @@ interface Props {
   setsToWin: number;
   isServing: boolean;
   hasWon: boolean;
+  setPoint: boolean;
+  matchPoint: boolean;
   celebrating: boolean;
   locked: boolean;
   onPoint: () => void;
@@ -27,6 +29,8 @@ export function PlayerPanel({
   setsToWin,
   isServing,
   hasWon,
+  setPoint,
+  matchPoint,
   celebrating,
   locked,
   onPoint,
@@ -35,6 +39,9 @@ export function PlayerPanel({
 }: Props) {
   const texts = useTexts();
   const [draft, setDraft] = useState<string | null>(null);
+
+  // Matchball schlägt Satzball – beide gleichzeitig anzuzeigen wäre nur Rauschen.
+  const cue = matchPoint ? texts.panel.matchPoint : setPoint ? texts.panel.setPoint : null;
 
   const commit = () => {
     if (draft !== null) onRename(draft);
@@ -51,6 +58,17 @@ export function PlayerPanel({
         onClick={onPoint}
       />
 
+      {cue && (
+        <div
+          className={`${styles.cue} ${matchPoint ? styles.cueMatch : ''}`}
+          role="status"
+          key={cue}
+        >
+          {cue}
+        </div>
+      )}
+
+      {celebrating && <div className={styles.setWon}>{texts.panel.setWon}</div>}
       {draft === null ? (
         <button
           type="button"

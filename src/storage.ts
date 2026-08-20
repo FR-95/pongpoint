@@ -43,6 +43,7 @@ export const isSettings = (value: unknown): value is Settings =>
   isOneOf(RULE_OPTIONS.skunkAt, value.skunkAt) &&
   typeof value.autoSets === 'boolean' &&
   typeof value.keepAwake === 'boolean' &&
+  typeof value.sound === 'boolean' &&
   isOneOf(LANGUAGES, value.language);
 
 export const isKeyBindings = (value: unknown): value is KeyBindings =>

@@ -132,6 +132,47 @@ describe('App', () => {
 
     expect(document.documentElement.lang).toBe('de');
   });
+
+  it('weist auf den Matchball hin, sobald ein Punkt zum Sieg fehlt', async () => {
+    localStorage.setItem(
+      STORAGE_KEYS.settings,
+      JSON.stringify({ ...DEFAULT_SETTINGS, setsToWin: 2 }),
+    );
+    localStorage.setItem(
+      STORAGE_KEYS.match,
+      JSON.stringify({
+        names: ['Anna', 'Bea'],
+        points: [9, 5],
+        sets: [1, 0],
+        firstServer: 0,
+        history: [],
+      }),
+    );
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(screen.queryByText(t.panel.matchPoint)).not.toBeInTheDocument();
+
+    await user.click(button(t.panel.pointFor('Anna')));
+    expect(screen.getByText(t.panel.matchPoint)).toBeInTheDocument();
+  });
+
+  it('zeigt den Satzball, solange das Match noch nicht auf der Kippe steht', () => {
+    localStorage.setItem(
+      STORAGE_KEYS.match,
+      JSON.stringify({
+        names: ['Anna', 'Bea'],
+        points: [10, 5],
+        sets: [0, 0],
+        firstServer: 0,
+        history: [],
+      }),
+    );
+    render(<App />);
+
+    expect(screen.getByText(t.panel.setPoint)).toBeInTheDocument();
+    expect(screen.queryByText(t.panel.matchPoint)).not.toBeInTheDocument();
+  });
 });
 
 describe('Ergebnis-Overlay', () => {

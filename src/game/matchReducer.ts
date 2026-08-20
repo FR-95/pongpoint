@@ -1,5 +1,5 @@
 import { INITIAL_MATCH } from '../constants';
-import type { MatchSnapshot, MatchState, PlayerId, RuleSet } from '../types';
+import type { MatchSnapshot, MatchState, Pair, PlayerId, RuleSet } from '../types';
 
 export type MatchAction =
   | { type: 'point'; player: PlayerId; delta: 1 | -1; rules: RuleSet }
@@ -40,6 +40,19 @@ export const matchWinner = (state: MatchState, rules: RuleSet): PlayerId | null 
   if (state.sets[1] >= rules.setsToWin) return 1;
   return null;
 };
+
+const pointsWith = (points: Pair<number>, player: PlayerId): [number, number] => {
+  const next: [number, number] = [...points];
+  next[player] += 1;
+  return next;
+};
+
+/** Satzball: ein weiterer Punkt würde den Satz entscheiden – winBy und skunkAt gelten mit. */
+export const isSetPoint = (state: MatchState, rules: RuleSet, player: PlayerId): boolean =>
+  setWinner(pointsWith(state.points, player), rules) === player;
+
+export const isMatchPoint = (state: MatchState, rules: RuleSet, player: PlayerId): boolean =>
+  isSetPoint(state, rules, player) && state.sets[player] + 1 >= rules.setsToWin;
 
 /** Aufschlagrecht ergibt sich aus dem Satzstand: alle `serveEvery` Punkte, ab Deuce jeder Punkt. */
 export const currentServer = (

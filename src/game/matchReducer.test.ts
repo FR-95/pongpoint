@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_SETTINGS, INITIAL_MATCH } from '../constants';
 import type { MatchState, RuleSet } from '../types';
-import { currentServer, matchReducer, matchWinner } from './matchReducer';
+import { currentServer, isMatchPoint, isSetPoint, matchReducer, matchWinner } from './matchReducer';
 
 const rules: RuleSet = { ...DEFAULT_SETTINGS };
 
@@ -154,5 +154,29 @@ describe('currentServer', () => {
     expect(currentServer([10, 10], 0, rules)).toBe(0);
     expect(currentServer([11, 10], 0, rules)).toBe(1);
     expect(currentServer([11, 11], 0, rules)).toBe(0);
+  });
+});
+
+describe('isSetPoint', () => {
+  it('braucht den eingestellten Vorsprung', () => {
+    expect(isSetPoint({ ...INITIAL_MATCH, points: [10, 5] }, rules, 0)).toBe(true);
+    expect(isSetPoint({ ...INITIAL_MATCH, points: [9, 5] }, rules, 0)).toBe(false);
+    expect(isSetPoint({ ...INITIAL_MATCH, points: [10, 10] }, rules, 0)).toBe(false);
+    expect(isSetPoint({ ...INITIAL_MATCH, points: [11, 10] }, rules, 0)).toBe(true);
+  });
+
+  it('folgt der 7:0-Regel', () => {
+    const skunk: RuleSet = { ...rules, skunkAt: 7 };
+    expect(isSetPoint({ ...INITIAL_MATCH, points: [6, 0] }, skunk, 0)).toBe(true);
+    expect(isSetPoint({ ...INITIAL_MATCH, points: [6, 1] }, skunk, 0)).toBe(false);
+  });
+});
+
+describe('isMatchPoint', () => {
+  it('gilt nur im entscheidenden Satz', () => {
+    const state: MatchState = { ...INITIAL_MATCH, points: [10, 5], sets: [2, 0] };
+    expect(isMatchPoint(state, rules, 0)).toBe(true);
+    expect(isMatchPoint({ ...state, sets: [1, 0] }, rules, 0)).toBe(false);
+    expect(isMatchPoint(state, rules, 1)).toBe(false);
   });
 });

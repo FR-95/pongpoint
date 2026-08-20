@@ -154,6 +154,16 @@ export function SettingsPanel({
         </div>
 
         <div className={styles.row}>
+          <span className={styles.rowLabel}>{texts.settings.sound}</span>
+          <SegmentedControl<boolean>
+            label={texts.settings.sound}
+            value={settings.sound}
+            options={onOff}
+            onChange={(sound) => onSettingsChange({ sound })}
+          />
+        </div>
+
+        <div className={styles.row}>
           <span className={styles.rowLabel}>{texts.settings.language}</span>
           <SegmentedControl
             label={texts.settings.language}

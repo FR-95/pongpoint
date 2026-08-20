@@ -6,10 +6,17 @@ import { PlayerPanel } from './components/PlayerPanel';
 import { ResultOverlay } from './components/ResultOverlay';
 import { SettingsPanel } from './components/SettingsPanel';
 import { DEFAULT_BINDINGS, DEFAULT_SETTINGS, INITIAL_MATCH, STORAGE_KEYS } from './constants';
-import { currentServer, matchReducer, matchWinner } from './game/matchReducer';
+import {
+  currentServer,
+  isMatchPoint,
+  isSetPoint,
+  matchReducer,
+  matchWinner,
+} from './game/matchReducer';
 import { useFullscreen } from './hooks/useFullscreen';
 import { useKeyControl } from './hooks/useKeyControl';
 import { read, useLocalStorage, usePersist } from './hooks/useLocalStorage';
+import { useMatchSounds } from './hooks/useMatchSounds';
 import { TextsContext } from './hooks/useTexts';
 import { useWakeLock } from './hooks/useWakeLock';
 import { isKeyBindings, isMatchState, isSettings } from './storage';
@@ -37,6 +44,7 @@ export default function App() {
 
   usePersist(STORAGE_KEYS.match, match);
   useWakeLock(settings.keepAwake);
+  useMatchSounds(match, settings, settings.sound);
   const fullscreen = useFullscreen();
 
   const winner = matchWinner(match, settings);
@@ -110,6 +118,8 @@ export default function App() {
       setsToWin={settings.setsToWin}
       isServing={server === player && winner === null}
       hasWon={winner === player}
+      setPoint={winner === null && isSetPoint(match, settings, player)}
+      matchPoint={winner === null && isMatchPoint(match, settings, player)}
       celebrating={celebrating === player}
       locked={winner !== null}
       onPoint={() => dispatch({ type: 'point', player, delta: 1, rules: settings })}

@@ -26,12 +26,14 @@
   align-items: center;
   gap: 1rem;
   text-align: center;
+  animation: sheetIn 400ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .heading {
   margin: 0;
   font-size: clamp(1.8rem, 7vh, 3.5rem);
   font-weight: 800;
+  animation: riseIn 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .sets {
@@ -40,6 +42,33 @@
   font-variant-numeric: tabular-nums;
   line-height: 1;
   color: var(--accent);
+  animation:
+    riseIn 500ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both,
+    glow 2.4s ease-in-out 640ms infinite;
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    text-shadow: none;
+  }
+  50% {
+    text-shadow: 0 0 2rem rgba(240, 138, 36, 0.55);
+  }
 }
 
 .buttons {
@@ -48,6 +77,16 @@
   justify-content: center;
   gap: 0.75rem;
   margin-top: 1rem;
+  animation: riseIn 500ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .heading,
+  .sets,
+  .buttons {
+    animation: none;
+  }
 }
 
 .button {

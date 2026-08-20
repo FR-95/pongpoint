@@ -40,6 +40,7 @@ export const DEFAULT_SETTINGS: Settings = {
   skunkAt: 0,
   autoSets: true,
   keepAwake: true,
+  sound: true,
   language: DEFAULT_LANGUAGE,
 };
 

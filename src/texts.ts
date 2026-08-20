@@ -21,6 +21,9 @@ export interface Texts {
     score: (name: string) => string;
     sets: string;
     setsProgress: (won: number, total: number) => string;
+    setPoint: string;
+    setWon: string;
+    matchPoint: string;
     matchWon: string;
   };
   controls: {
@@ -42,6 +45,7 @@ export interface Texts {
     skunkOn: (points: number) => string;
     autoSets: string;
     keepAwake: string;
+    sound: string;
     language: string;
     on: string;
     off: string;
@@ -74,6 +78,9 @@ const en: Texts = {
     score: (name) => `Score ${name}`,
     sets: 'Sets',
     setsProgress: (won, total) => `${won} of ${total}`,
+    setPoint: 'Set point',
+    setWon: 'Set won',
+    matchPoint: 'Match point',
     matchWon: 'Match won',
   },
   controls: {
@@ -95,6 +102,7 @@ const en: Texts = {
     skunkOn: (points) => `${points}:0`,
     autoSets: 'Count sets automatically',
     keepAwake: 'Keep screen awake',
+    sound: 'Sound',
     language: 'Language',
     on: 'On',
     off: 'Off',
@@ -135,6 +143,9 @@ const de: Texts = {
     score: (name) => `Punktestand ${name}`,
     sets: 'Sätze',
     setsProgress: (won, total) => `${won} von ${total}`,
+    setPoint: 'Satzball',
+    setWon: 'Satz gewonnen',
+    matchPoint: 'Matchball',
     matchWon: 'Spiel gewonnen',
   },
   controls: {
@@ -156,6 +167,7 @@ const de: Texts = {
     skunkOn: (points) => `${points}:0`,
     autoSets: 'Sätze automatisch zählen',
     keepAwake: 'Bildschirm wach halten',
+    sound: 'Ton',
     language: 'Sprache',
     on: 'An',
     off: 'Aus',

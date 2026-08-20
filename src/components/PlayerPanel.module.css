@@ -61,7 +61,7 @@
 
 .name {
   padding: 0.25rem 0.75rem;
-  font-size: clamp(0.8rem, 2vw, 1.1rem);
+  font-size: clamp(1rem, 2.6vw, 1.5rem);
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -98,14 +98,14 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: 0.9rem;
+  font-size: clamp(0.9rem, 2vw, 1.3rem);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .setCount {
-  font-size: clamp(1.6rem, 5vh, 3rem);
+  font-size: clamp(2rem, 6.5vh, 4rem);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -113,8 +113,8 @@
 }
 
 .pip {
-  width: 0.9rem;
-  height: 0.9rem;
+  width: 1.1rem;
+  height: 1.1rem;
   border: 2px solid var(--text-muted);
   border-radius: 50%;
 }
@@ -145,8 +145,90 @@
 }
 
 .winner {
-  font-size: 0.7rem;
+  font-size: clamp(0.9rem, 2.2vw, 1.4rem);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--accent);
+}
+
+.cue {
+  position: absolute;
+  top: 1rem;
+  inset-inline: 0;
+  font-size: clamp(1rem, 2.8vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  animation: cueIn 320ms ease-out;
+}
+
+.cueMatch {
+  color: var(--accent);
+  animation:
+    cueIn 320ms ease-out,
+    cuePulse 2s ease-in-out 320ms infinite;
+}
+
+.setWon {
+  position: absolute;
+  top: 50%;
+  inset-inline: 0;
+  font-size: clamp(1.6rem, 5vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text);
+  text-shadow: 0 0 2rem rgba(4, 12, 22, 0.8);
+  animation: setWonBanner 1.4s ease-out forwards;
+}
+
+@keyframes cueIn {
+  from {
+    opacity: 0;
+    letter-spacing: 0.8em;
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.3em;
+  }
+}
+
+@keyframes cuePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes setWonBanner {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.9);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cue,
+  .cueMatch,
+  .setWon {
+    animation: none;
+  }
 }

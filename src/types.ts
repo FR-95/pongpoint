@@ -22,6 +22,7 @@ export interface RuleSet {
 
 export interface Settings extends RuleSet {
   keepAwake: boolean;
+  sound: boolean;
   language: Language;
 }
 
